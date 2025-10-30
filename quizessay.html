@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Bunga</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .flower-count {
+            border: 2px solid black;
+            padding: 10px;
+            margin-bottom: 20px;
+            background-color: white;
+            font-size: 16px;
+        }
+
+        .main-content {
+            background-color: yellow;
+            padding: 30px;
+            border: 3px solid black;
+        }
+
+        .flower-gallery {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .flower-item {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .flower-item:hover {
+            transform: scale(1.05);
+        }
+
+        .flower-item img {
+            width: 180px;
+            height: 180px;
+            border: 3px solid black;
+            display: block;
+        }
+
+        #textParagraph {
+            padding: 0;
+            margin: 20px 0;
+            line-height: 1.6;
+            font-size: 16px;
+            color: red;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .controls button {
+            padding: 8px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 2px solid black;
+            border-radius: 0;
+            background-color: white;
+            color: black;
+            font-weight: normal;
+        }
+
+        .controls button:hover {
+            background-color: #f0f0f0;
+        }
+
+        .basket-section {
+            border: 3px solid black;
+            padding: 15px;
+            background-color: yellow;
+            margin-top: 20px;
+        }
+
+        .basket-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        #flowerBasket {
+            min-height: 200px;
+            background-color: yellow;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .basket-flower {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .basket-flower:hover {
+            transform: scale(1.05);
+        }
+
+        .basket-flower img {
+            width: 180px;
+            height: 180px;
+            border: 3px solid black;
+            display: block;
+        }
+
+        /* Style untuk dialog prompt */
+        .custom-prompt {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #e0e0e0;
+            border: 2px solid black;
+            padding: 20px;
+            z-index: 1000;
+            min-width: 300px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .custom-prompt.active {
+            display: block;
+        }
+
+        .prompt-header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 8px 12px;
+            margin: -20px -20px 15px -20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prompt-icon {
+            background-color: white;
+            color: #4a90e2;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .prompt-label {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .prompt-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #999;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .prompt-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .prompt-buttons button {
+            padding: 8px 25px;
+            border: 1px solid #999;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .prompt-buttons .cancel-btn {
+            background-color: #f0f0f0;
+        }
+
+        .prompt-buttons .ok-btn {
+            background-color: #ff9966;
+            color: black;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.3);
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="flower-count">
+            The flower basket currently contains <span id="flowerCount">0</span> flowers.
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div class="flower-gallery">
+                <div class="flower-item" data-flower="blue">
+                    <img src="images/flo1.jpg" alt="Blue Flower">
+                </div>
+                <div class="flower-item" data-flower="white">
+                    <img src="images/flo2.jpg" alt="White Flower">
+                </div>
+                <div class="flower-item" data-flower="rose">
+                    <img src="images/flo3.jpg" alt="Rose">
+                </div>
+            </div>
+
+            <p id="textParagraph">
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+            </p>
+
+            <div class="controls">
+                <button id="btnTextColor">Change Text Color</button>
+                <button id="btnBgColor">Change Background Color</button>
+            </div>
+
+            <div class="basket-section" id="basketSection">
+                <div class="basket-title">The flower basket currently contains <span id="basketCount">0</span> flowers.</div>
+                <div id="flowerBasket"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Prompt Dialog -->
+    <div class="overlay" id="overlay"></div>
+    <div class="custom-prompt" id="customPrompt">
+        <div class="prompt-header">
+            <div class="prompt-icon">?</div>
+            <span>JavaScript</span>
+        </div>
+        <div class="prompt-label" id="promptLabel">Input your color</div>
+        <input type="text" class="prompt-input" id="promptInput" placeholder="">
+        <div class="prompt-buttons">
+            <button class="cancel-btn" id="cancelBtn">Cancel</button>
+            <button class="ok-btn" id="okBtn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Data gambar bunga
+        const flowerImages = {
+            blue: 'images/flo1.jpg',
+            white: 'images/flo2.jpg',
+            rose: 'images/flo3.jpg'
+        };
+
+        let promptCallback = null;
+
+        // Custom prompt function
+        function customPrompt(message, callback) {
+            const promptDialog = document.getElementById('customPrompt');
+            const overlay = document.getElementById('overlay');
+            const promptLabel = document.getElementById('promptLabel');
+            const promptInput = document.getElementById('promptInput');
+
+            promptLabel.textContent = message;
+            promptInput.value = '';
+            promptDialog.classList.add('active');
+            overlay.classList.add('active');
+            promptInput.focus();
+
+            promptCallback = callback;
+        }
+
+        // Fungsi untuk update jumlah bunga
+        function updateFlowerCount() {
+            const count = document.getElementById('flowerBasket').children.length;
+            document.getElementById('flowerCount').textContent = count;
+            document.getElementById('basketCount').textContent = count;
+        }
+
+        // Fungsi untuk menambahkan bunga ke keranjang
+        function addFlower(flowerType) {
+            const basket = document.getElementById('flowerBasket');
+            
+            // Buat elemen div untuk bunga
+            const flowerDiv = document.createElement('div');
+            flowerDiv.className = 'basket-flower';
+            
+            // Buat elemen img
+            const img = document.createElement('img');
+            img.src = flowerImages[flowerType];
+            img.alt = flowerType;
+            
+            // Tambahkan event listener
+            flowerDiv.addEventListener('click', function() {
+                removeFlower(this);
+            });
+            
+            // Tambahkan img ke div
+            flowerDiv.appendChild(img);
+            
+            // Tambahkan div ke keranjang
+            basket.appendChild(flowerDiv);
+            
+            // Update counter
+            updateFlowerCount();
+        }
+
+        // Fungsi untuk menghapus bunga dari keranjang
+        function removeFlower(flowerElement) {
+            const basket = document.getElementById('flowerBasket');
+            basket.removeChild(flowerElement);
+            
+            // Update counter
+            updateFlowerCount();
+        }
+
+        // Fungsi untuk mengubah warna teks
+        function changeTextColor() {
+            customPrompt('Input your color', function(color) {
+                if (color) {
+                    const paragraph = document.getElementById('textParagraph');
+                    paragraph.style.color = color;
+                }
+            });
+        }
+
+        // Fungsi untuk mengubah warna latar belakang main-content dan basket-section
+        function changeBackgroundColor() {
+            customPrompt('Input your color', function(color) {
+                if (color) {
+                    // Ubah background main-content
+                    const mainContent = document.getElementById('mainContent');
+                    mainContent.style.backgroundColor = color;
+                    
+                    // Ubah background basket-section juga
+                    const basketSection = document.getElementById('basketSection');
+                    basketSection.style.backgroundColor = color;
+                    
+                    // Ubah background flowerBasket juga
+                    const flowerBasket = document.getElementById('flowerBasket');
+                    flowerBasket.style.backgroundColor = color;
+                }
+            });
+        }
+
+        // Event listener untuk bunga di galeri
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ambil semua elemen bunga di galeri
+            const flowerItems = document.querySelectorAll('.flower-item');
+            
+            // Tambahkan event listener ke setiap bunga
+            flowerItems.forEach(function(item) {
+                item.addEventListener('click', function() {
+                    const flowerType = this.getAttribute('data-flower');
+                    addFlower(flowerType);
+                });
+            });
+            
+            // Event listener untuk tombol ubah warna teks
+            const btnTextColor = document.getElementById('btnTextColor');
+            btnTextColor.addEventListener('click', changeTextColor);
+            
+            // Event listener untuk tombol ubah warna background
+            const btnBgColor = document.getElementById('btnBgColor');
+            btnBgColor.addEventListener('click', changeBackgroundColor);
+
+            // Event listener untuk custom prompt
+            const okBtn = document.getElementById('okBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const overlay = document.getElementById('overlay');
+            const promptDialog = document.getElementById('customPrompt');
+            const promptInput = document.getElementById('promptInput');
+
+            okBtn.addEventListener('click', function() {
+                const value = promptInput.value;
+                promptDialog.classList.remove('active');
+                overlay.classList.remove('active');
+                if (promptCallback) {
+                    promptCallback(value);
+                    promptCallback = null;
+                }
+            });
+
+            cancelBtn.addEventListener('click', function() {
+                promptDialog.classList.remove('active');
+                overlay.classList.remove('active');
+                promptCallback = null;
+            });
+
+            overlay.addEventListener('click', function() {
+                promptDialog.classList.remove('active');
+                overlay.classList.remove('active');
+                promptCallback = null;
+            });
+
+            // Enter key untuk OK
+            promptInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    okBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
